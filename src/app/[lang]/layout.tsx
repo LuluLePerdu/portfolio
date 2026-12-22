@@ -1,22 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Instrument_Serif, Jost } from "next/font/google";
+import { IBM_Plex_Mono, Jost } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { Reveal } from "@/components/Reveal";
 import { getDictionary } from "@/content/dictionary";
 import { links } from "@/content/path";
 import { SITE_URL, isLocale, locales } from "@/lib/i18n";
 import "../globals.css";
 
-const jost = Jost({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--font-jost" });
-const instrument = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument",
-});
-const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono" });
+const sans = Jost({ subsets: ["latin"], variable: "--font-sans" });
+// Module names in the plans, nothing else.
+const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: "400", variable: "--font-mono", preload: false });
 
 export const dynamicParams = false;
 
@@ -54,10 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 export const viewport: Viewport = {
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0c0e0d" },
-    { media: "(prefers-color-scheme: light)", color: "#ebe9e2" },
-  ],
+  themeColor: "#0c0e0d",
 };
 
 /** Tells search engines that this site, the GitHub account and the LinkedIn profile are one person. */
@@ -102,8 +93,8 @@ function personSchema(lang: string) {
   };
 }
 
-// Runs before paint: restores the chosen theme and flags that JS is available for reveal animations.
-const bootScript = `(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='brume'||t==='noir')d.dataset.theme=t;}catch(e){}})();`;
+// Runs before paint: restores the chosen theme.
+const bootScript = `(function(){try{if(localStorage.getItem('theme')==='brume'){document.documentElement.dataset.theme='brume';document.addEventListener('DOMContentLoaded',function(){var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#ece6d9'})}}catch(e){}})();`;
 
 export default async function LangLayout({
   children,
@@ -120,7 +111,7 @@ export default async function LangLayout({
     <html
       lang={lang === "fr" ? "fr-CA" : "en-CA"}
       data-theme="noir"
-      className={`${jost.variable} ${instrument.variable} ${plexMono.variable}`}
+      className={`${sans.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -134,7 +125,6 @@ export default async function LangLayout({
         <Header locale={lang} nav={t.nav} />
         <main id="main">{children}</main>
         <Footer t={t.footer} />
-        <Reveal />
       </body>
     </html>
   );

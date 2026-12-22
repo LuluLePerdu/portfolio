@@ -4,14 +4,15 @@ import { type FormEvent, useRef, useState } from "react";
 import type { Dictionary } from "@/content/dictionary";
 import { links } from "@/content/path";
 import type { Locale } from "@/lib/i18n";
-import { Arrow } from "./Icons";
 
-type Status = "idle" | "sending" | "sent" | "error" | "invalid";
+type Status = "idle" | "sending" | "sent" | "error";
+type Field = "name" | "email" | "message";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function ContactForm({ t, locale }: { t: Dictionary["contact"]; locale: Locale }) {
   const [status, setStatus] = useState<Status>("idle");
+  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   // Bots tend to submit instantly; the function rejects anything sent within a few seconds of load.
   const openedAt = useRef(Date.now());
 
@@ -20,8 +21,15 @@ export function ContactForm({ t, locale }: { t: Dictionary["contact"]; locale: L
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
 
-    if (!data.name?.trim() || !EMAIL.test(data.email ?? "") || !data.message?.trim()) {
-      setStatus("invalid");
+    const found: Partial<Record<Field, string>> = {};
+    if (!data.name?.trim()) found.name = t.needName;
+    if (!EMAIL.test(data.email?.trim() ?? "")) found.email = t.needEmail;
+    if (!data.message?.trim()) found.message = t.needMessage;
+    setErrors(found);
+    const first = Object.keys(found)[0];
+    if (first) {
+      setStatus("idle");
+      (form.elements.namedItem(first) as HTMLElement).focus();
       return;
     }
 
@@ -40,36 +48,54 @@ export function ContactForm({ t, locale }: { t: Dictionary["contact"]; locale: L
     }
   }
 
-  const message =
-    status === "sent" ? t.sent : status === "invalid" ? t.invalid : status === "error" ? t.error : "";
+  const check = (field: Field) => ({
+    "aria-invalid": Boolean(errors[field]),
+    "aria-describedby": errors[field] ? `err-${field}` : undefined,
+    onChange: () => errors[field] && setErrors(({ [field]: _, ...rest }) => rest),
+  });
+  const problem = (field: Field) =>
+    errors[field] && (
+      <span className="field__error" id={`err-${field}`}>
+        {errors[field]}
+      </span>
+    );
 
   return (
-    <form className="form" onSubmit={onSubmit} noValidate>
+    <form
+      className="form"
+      onSubmit={onSubmit}
+      onInput={() => status !== "sending" && setStatus("idle")}
+      noValidate
+    >
       <div className="form__row">
-        <label className="field">
-          <span className="label">{t.name}</span>
-          <input name="name" autoComplete="name" required maxLength={120} placeholder={t.namePh} />
-        </label>
-        <label className="field">
-          <span className="label">{t.email}</span>
+        <div className="field">
+          <label htmlFor="c-name">{t.name}</label>
+          <input id="c-name" name="name" autoComplete="name" required maxLength={120} {...check("name")} />
+          {problem("name")}
+        </div>
+        <div className="field">
+          <label htmlFor="c-email">{t.email}</label>
           <input
+            id="c-email"
             name="email"
             type="email"
             autoComplete="email"
             required
             maxLength={200}
-            placeholder={t.emailPh}
+            {...check("email")}
           />
-        </label>
+          {problem("email")}
+        </div>
       </div>
-      <label className="field">
-        <span className="label">{t.subject}</span>
-        <input name="subject" maxLength={160} placeholder={t.subjectPh} />
-      </label>
-      <label className="field">
-        <span className="label">{t.message}</span>
-        <textarea name="message" required maxLength={5000} rows={6} placeholder={t.messagePh} />
-      </label>
+      <div className="field">
+        <label htmlFor="c-subject">{t.subject}</label>
+        <input id="c-subject" name="subject" maxLength={160} />
+      </div>
+      <div className="field">
+        <label htmlFor="c-message">{t.message}</label>
+        <textarea id="c-message" name="message" required maxLength={5000} rows={6} {...check("message")} />
+        {problem("message")}
+      </div>
 
       {/* Honeypot: hidden from people, tempting for bots */}
       <div className="form__hp" aria-hidden="true">
@@ -80,27 +106,17 @@ export function ContactForm({ t, locale }: { t: Dictionary["contact"]; locale: L
       </div>
 
       <div className="form__foot">
-        <p
-          className="form__status"
-          role="status"
-          aria-live="polite"
-          data-tone={status === "sent" ? "ok" : status === "error" || status === "invalid" ? "error" : undefined}
-        >
-          {message}
+        <button className="btn btn--solid" type="submit" disabled={status === "sending"}>
+          {status === "sending" ? t.sending : t.send}
+        </button>
+        <p role="status" data-tone={status}>
+          {status === "sent" && t.sent}
           {status === "error" && (
             <>
-              {" "}
-              <a className="link" href={`mailto:${links.email}`}>
-                {links.email}
-              </a>
-              .
+              {t.error} <a href={`mailto:${links.email}`}>{links.email}</a>
             </>
           )}
         </p>
-        <button className="btn btn--solid" type="submit" disabled={status === "sending"}>
-          {status === "sending" ? t.sending : t.send}
-          <Arrow className="arrow" />
-        </button>
       </div>
     </form>
   );

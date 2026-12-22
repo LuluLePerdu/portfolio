@@ -1,7 +1,10 @@
 # ludwig-emmanuel.dev
 
 Portfolio de Ludwig-Emmanuel Dufour. Next.js en export statique, déployé sur Cloudflare Pages.
-Direction visuelle empruntée à Fjelkore : noir, brume, vert forêt, touches d'ocre.
+
+Direction « L'atelier » : noir, crème et vert forêt, une seule famille (Jost), beaucoup d'air. Les
+paysages portent un même traitement gris-vert (`--photo` dans `globals.css`) ; les photos du carnet
+gardent leurs vraies couleurs. Pas de doré.
 
 ## Développement
 
@@ -21,7 +24,15 @@ Tout le texte est dans `src/content/` :
 - `path.ts` — expérience, formation, compétences, liens
 - `odyssey.ts` — carnet du trek Santa Cruz
 
-Photos : mettre les originaux dans un dossier, puis
+## Images des projets
+
+`src/components/work/index.tsx` associe chaque projet à une vraie capture
+(`public/images/work/<slug>.webp`) ou au plan de ce qui a été construit (`NetworkMap`, `PixelPath`).
+Pour remplacer un plan par une photo : déposer le WebP, puis ajouter une entrée dans `shots`.
+
+## Photos
+
+Mettre les originaux dans un dossier, puis
 
 ```bash
 node scripts/optimize-images.mjs <dossier> <collection>

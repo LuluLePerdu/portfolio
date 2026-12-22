@@ -113,8 +113,14 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   });
 
   if (!res.ok) {
-    console.error("contact: brevo responded", res.status, await res.text());
-    return json({ error: "send_failed" }, 502);
+    const reason = await res.text();
+    console.error("contact: brevo responded", res.status, reason);
+    let code = "";
+    try {
+      code = line(JSON.parse(reason).code, 60);
+    } catch {}
+    // Not a 502: Cloudflare swaps that for its own page and the reason is lost.
+    return json({ error: "send_failed", brevo: res.status, code }, 500);
   }
 
   return json({ ok: true });

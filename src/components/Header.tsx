@@ -2,24 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/content/dictionary";
 import { type Locale, other } from "@/lib/i18n";
+import { Close, ThemeIcon } from "./Icons";
 import { Mark } from "./Mark";
 
 type Theme = "noir" | "brume";
 
-function readTheme(): Theme {
-  return document.documentElement.dataset.theme === "brume" ? "brume" : "noir";
-}
+/** The browser's own bars follow the chosen theme, not the system one. */
+const barColor: Record<Theme, string> = { noir: "#0c0e0d", brume: "#ece6d9" };
 
 export function Header({ locale, nav }: { locale: Locale; nav: Dictionary["nav"] }) {
   const pathname = usePathname();
   const [solid, setSolid] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState<Theme>("noir");
-
-  useEffect(() => setTheme(readTheme()), []);
+  const [here, setHere] = useState<string | null>(null);
+  const drawer = useRef<HTMLDialogElement>(null);
+  const close = () => drawer.current?.close();
 
   useEffect(() => {
     const onScroll = () => setSolid(window.scrollY > 48);
@@ -28,32 +27,44 @@ export function Header({ locale, nav }: { locale: Locale; nav: Dictionary["nav"]
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => setOpen(false), [pathname]);
-
+  // Marks the section that crosses the upper third of the window.
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+    setHere(null);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          setHere((id) => (isIntersecting ? target.id : id === target.id ? null : id));
+        }
+      },
+      { rootMargin: "-35% 0px -65% 0px" },
+    );
+    document.querySelectorAll("main > section[id]").forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  // A menu left open must not lock the page once the window is wide enough for the full nav.
+  useEffect(() => {
+    drawer.current?.close();
+    const wide = window.matchMedia("(min-width: 961px)");
+    const onWide = () => wide.matches && drawer.current?.close();
+    wide.addEventListener("change", onWide);
+    return () => wide.removeEventListener("change", onWide);
+  }, [pathname]);
 
   const toggleTheme = () => {
-    const next: Theme = theme === "noir" ? "brume" : "noir";
-    document.documentElement.dataset.theme = next;
+    const root = document.documentElement;
+    const next: Theme = root.dataset.theme === "brume" ? "noir" : "brume";
+    root.dataset.theme = next;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", barColor[next]);
     try {
       localStorage.setItem("theme", next);
     } catch {}
-    setTheme(next);
   };
 
   const home = `/${locale}/`;
   const links = [
-    { href: `${home}#profil`, label: nav.about },
     { href: `${home}#projets`, label: nav.work },
+    { href: `${home}#profil`, label: nav.about },
     { href: `${home}#parcours`, label: nav.path },
     { href: `/${locale}/odyssey/`, label: nav.odyssey },
     { href: `${home}#contact`, label: nav.contact },
@@ -61,16 +72,39 @@ export function Header({ locale, nav }: { locale: Locale; nav: Dictionary["nav"]
   const altLocale = other(locale);
   const altPath = pathname.replace(/^\/(fr|en)(?=\/|$)/, `/${altLocale}`);
 
-  const tools = (
-    <>
-      <button type="button" className="tool" onClick={toggleTheme} aria-label={nav.theme}>
-        <span className="tool__dot" aria-hidden="true" />
-        {theme === "noir" ? nav.themeLight : nav.themeDark}
-      </button>
-      <Link className="tool" href={altPath} hrefLang={altLocale} lang={altLocale}>
-        {nav.lang}
+  const inOdyssey = pathname.startsWith(`/${locale}/odyssey`);
+  const items = links.map((l) => (
+    <li key={l.href}>
+      <Link
+        href={l.href}
+        aria-current={
+          inOdyssey && l.label === nav.odyssey
+            ? "page"
+            : here && l.href === `${home}#${here}`
+              ? "location"
+              : undefined
+        }
+        onClick={close}
+      >
+        {l.label}
       </Link>
-    </>
+    </li>
+  ));
+  const brand = (
+    <Link href={home} className="brand" onClick={close}>
+      <Mark className="brand__mark" />
+      <span>Ludwig-Emmanuel Dufour</span>
+    </Link>
+  );
+  const language = (
+    <Link className="tool" href={altPath} hrefLang={altLocale} lang={altLocale} aria-label={nav.lang}>
+      {altLocale.toUpperCase()}
+    </Link>
+  );
+  const themeButton = (
+    <button type="button" className="tool" onClick={toggleTheme} aria-label={nav.theme}>
+      <ThemeIcon />
+    </button>
   );
 
   return (
@@ -78,64 +112,38 @@ export function Header({ locale, nav }: { locale: Locale; nav: Dictionary["nav"]
       <a className="skip" href="#main">
         {nav.skip}
       </a>
-      <header className="header" data-solid={solid} data-over-photo={!solid}>
+      <header className="header" data-solid={solid}>
         <div className="wrap header__inner">
-          <Link href={home} className="brand" aria-label="Ludwig-Emmanuel Dufour">
-            <Mark className="brand__mark" />
-            <span className="brand__name">L—E Dufour</span>
-          </Link>
-          <nav className="nav" aria-label="Principal">
-            <ul className="nav__links">
-              {links.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href}>{l.label}</Link>
-                </li>
-              ))}
-            </ul>
-            <div className="nav__tools">{tools}</div>
-            <Link
-              className="tool nav__lang"
-              href={altPath}
-              hrefLang={altLocale}
-              lang={altLocale}
-              aria-label={nav.lang}
-            >
-              {altLocale.toUpperCase()}
-            </Link>
+          {brand}
+          <nav className="nav" aria-label={nav.menu}>
+            <ul>{items}</ul>
+          </nav>
+          <div className="header__tools">
+            {language}
+            {themeButton}
             <button
               type="button"
-              className="menu-btn"
-              aria-expanded={open}
-              aria-controls="drawer"
-              onClick={() => setOpen(true)}
+              className="tool header__menu"
+              aria-haspopup="dialog"
+              onClick={() => drawer.current?.showModal()}
             >
               {nav.menu}
-              <span className="menu-btn__lines" aria-hidden="true" />
             </button>
-          </nav>
+          </div>
         </div>
       </header>
 
-      <div id="drawer" className="drawer" data-open={open} aria-hidden={!open} inert={!open}>
+      <dialog ref={drawer} className="drawer" aria-label={nav.menu}>
         <div className="drawer__top">
-          <Link href={home} className="brand" aria-label="Ludwig-Emmanuel Dufour">
-            <Mark className="brand__mark" />
-            <span className="brand__name">L—E Dufour</span>
-          </Link>
-          <button type="button" className="menu-btn" onClick={() => setOpen(false)}>
-            {nav.close}
+          {brand}
+          <button type="button" className="tool" onClick={close} aria-label={nav.close} autoFocus>
+            <Close />
           </button>
         </div>
-        <nav className="drawer__links" aria-label="Mobile">
-          {links.map((l, i) => (
-            <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
-              <span>0{i + 1}</span>
-              {l.label}
-            </Link>
-          ))}
+        <nav aria-label={nav.menu}>
+          <ul>{items}</ul>
         </nav>
-        <div className="drawer__tools">{tools}</div>
-      </div>
+      </dialog>
     </>
   );
 }

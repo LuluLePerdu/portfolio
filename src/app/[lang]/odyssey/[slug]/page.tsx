@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Arrow } from "@/components/Icons";
 import { Photo } from "@/components/Photo";
+import { PhotoViewer } from "@/components/PhotoViewer";
 import { getDictionary } from "@/content/dictionary";
-import { getStory, photoInfo, stories } from "@/content/odyssey";
+import { getStory, largest, photoInfo, stories } from "@/content/odyssey";
 import { type Locale, locales } from "@/lib/i18n";
 
 type Params = Promise<{ lang: string; slug: string }>;
@@ -36,107 +37,78 @@ export default async function StoryPage({ params }: { params: Params }) {
   const story = getStory(slug);
   if (!story) notFound();
 
-  const t = getDictionary(locale).odyssey;
+  const { odyssey: t, viewer } = getDictionary(locale);
   const index = stories.indexOf(story);
   const next = stories.length > 1 ? stories[(index + 1) % stories.length] : null;
-  let n = 0;
+  const photos = story.chapters.flatMap((c) => c.rows.flat());
 
   return (
     <>
-      <section className="o-hero" aria-labelledby="o-title">
-        <Photo photo={story.hero} locale={locale} sizes="100vw" priority />
-        <div className="o-hero__veil" aria-hidden="true" />
-        <div className="wrap o-hero__inner">
-          <Link href={`/${locale}/odyssey/`} className="label link o-hero__back">
+      <section className="hero hero--story" aria-labelledby="o-title">
+        <Photo photo={story.hero} locale={locale} sizes="100vw" className="hero__photo" priority />
+        <div className="wrap hero__text">
+          <Link href={`/${locale}/odyssey/`} className="back">
             <Arrow dir="left" /> {t.back}
           </Link>
-          <h1 id="o-title" className="teaser__title">
-            {story.title}
-          </h1>
-          <p className="teaser__place">{story.place[locale]}</p>
-          <dl className="stats">
-            {story.stats.map(([k, v]) => (
-              <div key={k.en}>
-                <dt className="label">{k[locale]}</dt>
-                <dd>{v[locale]}</dd>
-              </div>
-            ))}
-          </dl>
+          <h1 id="o-title">{story.title}</h1>
+          <p>
+            {story.place[locale]}, {story.year}
+          </p>
         </div>
       </section>
 
-      <div className="section" style={{ paddingTop: "clamp(48px, 8vw, 112px)" }}>
-        <div className="wrap">
-          <p className="lead o-intro reveal">{story.summary[locale]}</p>
-        </div>
-      </div>
-
-      <div className="section" style={{ paddingTop: 0 }}>
-        <div className="wrap">
-          {story.chapters.map((chapter, c) => (
-            <section key={chapter.title.en} className="chapter" aria-labelledby={`ch-${c}`}>
-              <header className="chapter__head reveal">
-                <div>
-                  <p className="label">
-                    <b>{String(c + 1).padStart(2, "0")}</b> / {String(story.chapters.length).padStart(2, "0")}
-                  </p>
-                  <h2 id={`ch-${c}`} className="chapter__title">
-                    {chapter.title[locale]}
-                  </h2>
-                </div>
-                <p className="chapter__text">{chapter.text[locale]}</p>
-              </header>
-
-              {chapter.rows.map((row, r) => {
-                const total = row.reduce((sum, photo) => {
-                  const { w, h } = photoInfo(photo);
-                  return sum + w / h;
-                }, 0);
-                return (
-                  <div key={r} className="gallery">
-                    {row.map((photo) => {
-                      n += 1;
-                      const { w, h } = photoInfo(photo);
-                      const ratio = w / h;
-                      // Share of the row this photo takes, so the browser picks a sharp enough variant.
-                      const share = Math.round((ratio / total) * 100);
-                      return (
-                        <figure
-                          key={photo.id}
-                          className="shot reveal"
-                          style={{ "--r": ratio.toFixed(3) } as React.CSSProperties}
-                        >
-                          <Photo
-                            photo={photo}
-                            locale={locale}
-                            natural
-                            sizes={`(max-width: 560px) 100vw, ${Math.max(share, 20)}vw`}
-                          />
-                          <figcaption>
-                            <span>{String(n).padStart(2, "0")}</span>
-                            {photo.caption[locale]}
-                          </figcaption>
-                        </figure>
-                      );
-                    })}
-                  </div>
-                );
-              })}
-            </section>
+      <div className="wrap o-intro">
+        <p>{story.summary[locale]}</p>
+        <dl>
+          {story.stats.map(([k, v]) => (
+            <div key={k.en}>
+              <dt>{k[locale]}</dt>
+              <dd>{v[locale]}</dd>
+            </div>
           ))}
-
-          <div className="o-foot reveal">
-            <Link href={`/${locale}/odyssey/`} className="btn">
-              <Arrow dir="left" /> {t.back}
-            </Link>
-            {next && (
-              <Link href={`/${locale}/odyssey/${next.slug}/`} className="btn">
-                {next.title} <Arrow className="arrow" />
-              </Link>
-            )}
-          </div>
-        </div>
+        </dl>
       </div>
+
+      {story.chapters.map((chapter, c) => (
+        <section key={chapter.title.en} className="wrap chapter" aria-labelledby={`ch-${c}`}>
+          <header>
+            <h2 id={`ch-${c}`}>{chapter.title[locale]}</h2>
+            <p>{chapter.text[locale]}</p>
+          </header>
+          {chapter.rows.map((row, r) => {
+            const total = row.reduce((sum, photo) => sum + photoInfo(photo).w / photoInfo(photo).h, 0);
+            return (
+              <div key={r} className="gallery">
+                {row.map((photo) => {
+                  const ratio = photoInfo(photo).w / photoInfo(photo).h;
+                  // Share of the row this photo takes, so the browser picks a sharp enough variant.
+                  const share = Math.max(Math.round((ratio / total) * 100), 20);
+                  return (
+                    <figure key={photo.id} style={{ "--r": ratio.toFixed(3) } as React.CSSProperties}>
+                      <a href={largest(photo)} data-photo={photos.indexOf(photo)}>
+                        <Photo photo={photo} locale={locale} natural sizes={`(max-width: 640px) 100vw, ${share}vw`} />
+                      </a>
+                      <figcaption>{photo.caption[locale]}</figcaption>
+                    </figure>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </section>
+      ))}
+
+      <div className="wrap o-foot">
+        <Link href={`/${locale}/odyssey/`} className="btn">
+          <Arrow dir="left" /> {t.back}
+        </Link>
+        {next && (
+          <Link href={`/${locale}/odyssey/${next.slug}/`} className="btn">
+            {next.title} <Arrow />
+          </Link>
+        )}
+      </div>
+      <PhotoViewer photos={photos} locale={locale} t={viewer} />
     </>
   );
 }

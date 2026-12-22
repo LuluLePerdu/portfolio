@@ -3,26 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hors sentier — 404</title>
+<title>Hors sentier</title>
 <link rel="icon" href="/icon.svg">
 <style>
   :root { color-scheme: dark; }
-  body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #0c0e0d; color: #e8e5dc;
-         font-family: "Futura", "Avenir Next", system-ui, sans-serif; text-align: center; padding: 24px; }
-  p.k { font: 12px/1.4 ui-monospace, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #c98b4f; }
-  h1 { font-weight: 300; font-size: clamp(1.6rem, 6vw, 3.4rem); letter-spacing: .14em; text-transform: uppercase; margin: 18px 0; }
-  p { color: #aeaca3; margin: 0 0 32px; }
-  a { color: inherit; border: 1px solid rgba(232,229,220,.3); padding: 13px 20px; margin: 4px; display: inline-block;
-      font: 12px ui-monospace, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
-  a:hover { background: #e8e5dc; color: #0c0e0d; }
+  body { margin: 0; min-height: 100svh; box-sizing: border-box; padding: 19vh 24px 24px; color: #ece9e1; text-align: center; font: 400 1.125rem/1.5 Jost, Futura, "Century Gothic", system-ui, sans-serif; background: #0c0e0d; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url(/images/peru/img_e9462-1600.webp) 50% 26% / cover;
+         filter: grayscale(1) sepia(.22) hue-rotate(62deg) saturate(.85) contrast(1.06) brightness(.6); }
+  main { max-width: 1360px; margin: auto; }
+  h1 { font-weight: 300; font-size: clamp(1.75rem, 6.3vw, 6rem); line-height: 1.08; letter-spacing: .16em; text-transform: uppercase; margin: 0 -.16em 20px 0; }
+  p { margin: 0 0 28px; }
+  a { display: inline-block; color: #0c0e0d; background: #ece6d9; border-radius: 4px; padding: 11px 20px; margin: 0 4px; font-weight: 500; text-decoration: none; }
+  a:hover { background: #fff; }
 </style>
 </head>
 <body>
   <main>
-    <p class="k">404</p>
     <h1>Hors sentier</h1>
-    <p>Cette page n'existe pas. / This page doesn't exist.</p>
-    <a href="/fr/">Accueil</a><a href="/en/">Home</a>
+    <p>Cette page n’existe pas. <span lang="en">This page doesn’t exist.</span></p>
+    <a href="/fr/">Accueil</a><a href="/en/" lang="en">Home</a>
   </main>
 </body>
 </html>
