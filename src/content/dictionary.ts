@@ -27,7 +27,7 @@ const fr = {
     greeting: "Joyeux matin!",
     lead: "J’apprends en cassant des choses chez moi, pour ne pas les casser ailleurs.",
     body: [
-      "Je suis étudiant en génie informatique à l’Université de Sherbrooke et développeur en stage chez IBM Bromont. Mon terrain de jeu va de l’interface jusqu’au serveur : applications web full stack, pipelines CI/CD, et l’infrastructure qui fait tourner tout ça.",
+      "Je suis étudiant en génie informatique à l’Université de Sherbrooke et développeur chez IBM Bromont. Mon terrain de jeu va de l’interface jusqu’au serveur : applications web full stack, pipelines CI/CD, et l’infrastructure qui fait tourner tout ça.",
       "Le serveur que j’exploite chez moi me sert de terrain d’essai : on y apprend vite ce que les cours ne montrent pas.",
       "Quand je ne suis pas devant un terminal, je suis probablement en montagne, sur une paroi d’escalade ou sur ma moto.",
     ],
@@ -122,7 +122,7 @@ const en: Dictionary = {
     greeting: "Joyeux matin!",
     lead: "I learn by breaking things at home, so I don’t break them anywhere else.",
     body: [
-      "I study computer engineering at Université de Sherbrooke and I’m a developer intern at IBM Bromont. My ground runs from the interface down to the server: full stack web apps, CI/CD pipelines, and the infrastructure that keeps them running.",
+      "I study computer engineering at Université de Sherbrooke and I’m a developer at IBM Bromont. My ground runs from the interface down to the server: full stack web apps, CI/CD pipelines, and the infrastructure that keeps them running.",
       "The server I run at home is my proving ground: you learn fast there what classes don’t cover.",
       "When I’m not in a terminal, I’m probably in the mountains, on a climbing wall or on my motorcycle.",
     ],

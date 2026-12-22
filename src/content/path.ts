@@ -15,21 +15,21 @@ export const jobs: Job[] = [
   {
     org: "IBM",
     place: "Bromont, QC",
-    role: { fr: "Développeur full stack, stage", en: "Full stack developer, internship" },
+    role: { fr: "Développeur full stack, stage puis temps partiel", en: "Full stack developer, internship, then part-time" },
     period: { fr: "Janv. 2026 – présent", en: "Jan. 2026 – present" },
     current: true,
     points: [
       {
-        fr: "Modernisation de l’architecture d’une application dépréciée : refonte complète en Java Spring Boot.",
-        en: "Modernizing the architecture of a deprecated application: a full rewrite in Java Spring Boot.",
+        fr: "Un système d’alertes sur tablette, filtrées selon le rôle de chaque opérateur, en Java, MQTT et Vue.js.",
+        en: "A tablet alert system, filtered by each operator’s role, in Java, MQTT and Vue.js.",
       },
       {
-        fr: "Développement frontend et backend, avec l’implémentation d’API REST.",
-        en: "Front-end and back-end development, including REST API implementation.",
+        fr: "Déployé dans toute l’usine, il remplace plusieurs canaux Slack où arrivaient toutes les alertes.",
+        en: "Deployed across the whole plant, it replaces several Slack channels where every alert used to land.",
       },
       {
-        fr: "Amélioration marquée de la qualité du code, dans un contexte industriel d’envergure internationale.",
-        en: "A marked improvement in code quality, in a large-scale international manufacturing context.",
+        fr: "Modernisation d’une application existante vers Java Spring Boot : API REST, frontend et backend.",
+        en: "Moving an existing application to Java Spring Boot: REST API, front end and back end.",
       },
     ],
   },
@@ -129,7 +129,7 @@ export const education: { school: string; title: T; period: T; note?: T }[] = [
   {
     school: "Université de Sherbrooke",
     title: { fr: "Baccalauréat en génie informatique", en: "B.Eng. in Computer Engineering" },
-    period: { fr: "2024 – en cours", en: "2024 – ongoing" },
+    period: { fr: "2024 – hiver 2029 (prévu)", en: "2024 – winter 2029 (expected)" },
   },
   {
     school: "Cégep régional de Lanaudière à Joliette",

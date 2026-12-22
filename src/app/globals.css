@@ -463,6 +463,21 @@ body:has(.hero--home) .header[data-solid="false"] .brand span {
   filter: saturate(0.82);
 }
 
+/* Photos that lead somewhere wait in grey-green and take their colours under the pointer.
+   Touch screens have no hover, so they get the colours straight away. */
+@media (hover: hover) {
+  .strip img,
+  .story img {
+    filter: var(--photo);
+    transition: filter 0.45s var(--ease);
+  }
+  .strip .photo:hover img,
+  .story:hover img,
+  .story:focus-visible img {
+    filter: grayscale(0) sepia(0) hue-rotate(0deg) saturate(0.82) contrast(1) brightness(1);
+  }
+}
+
 .hero__photo img {
   object-position: 50% 26%;
 }
