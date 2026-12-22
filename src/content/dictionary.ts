@@ -21,7 +21,7 @@ const fr = {
   hero: {
     role: ["Génie informatique", "Développement full stack", "Infrastructure"],
     work: "Voir les travaux",
-    cv: "Télécharger le CV",
+    cv: "Voir le CV",
   },
   about: {
     greeting: "Joyeux matin!",
@@ -116,7 +116,7 @@ const en: Dictionary = {
   hero: {
     role: ["Computer engineering", "Full stack development", "Infrastructure"],
     work: "See the work",
-    cv: "Download résumé",
+    cv: "View résumé (French)",
   },
   about: {
     greeting: "Joyeux matin!",

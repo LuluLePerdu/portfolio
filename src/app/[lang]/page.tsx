@@ -32,8 +32,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           <a href="#projets" className="more">
             {t.hero.work} <Arrow dir="down" />
           </a>
-          <a href="/cv.pdf" className="more" download="cv-ludwig-emmanuel-dufour.pdf">
-            {t.hero.cv}
+          <a href="/cv-ludwig-emmanuel-dufour.pdf" className="more" target="_blank" rel="noopener">
+            {t.hero.cv} <Arrow dir="out" />
           </a>
         </div>
       </section>

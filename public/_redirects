@@ -4,6 +4,7 @@
 
 # Paths from the previous version of the site, kept alive for anyone
 # (or any search engine) still holding the old links.
+/cv.pdf     /cv-ludwig-emmanuel-dufour.pdf  301
 /about      /fr/  301
 /about/*    /fr/  301
 /work       /fr/  301
