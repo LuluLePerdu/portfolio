@@ -63,8 +63,8 @@ export function Header({ locale, nav }: { locale: Locale; nav: Dictionary["nav"]
 
   const home = `/${locale}/`;
   const links = [
-    { href: `${home}#projets`, label: nav.work },
     { href: `${home}#profil`, label: nav.about },
+    { href: `${home}#projets`, label: nav.work },
     { href: `${home}#parcours`, label: nav.path },
     { href: `/${locale}/odyssey/`, label: nav.odyssey },
     { href: `${home}#contact`, label: nav.contact },

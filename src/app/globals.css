@@ -915,7 +915,7 @@ body:has(.hero--home) .header[data-solid="false"] .brand span {
    ========================================================================== */
 
 .section--about {
-  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .about {

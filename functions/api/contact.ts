@@ -1,21 +1,27 @@
 /**
  * POST /api/contact — Cloudflare Pages Function.
  *
- * Sends the contact form through Brevo, the same relay the homelab uses for
- * Authelia and the newsletter. Workers can't speak SMTP comfortably, so this
- * goes through Brevo's HTTP API instead; the sender stays on the verified
- * ludwig-emmanuel.dev domain.
+ * Sends the contact form with Cloudflare Email Sending. Mail to a verified
+ * destination address of the account is free, and the owner's inbox is one.
+ * Pages has no email binding, hence the REST API.
  *
  * Environment (Pages > Settings > Variables and secrets):
- *   BREVO_API_KEY   secret, a Brevo API key (not the SMTP key)
- *   CONTACT_TO      where messages land, defaults to the owner's inbox
- *   CONTACT_FROM    verified sender, defaults to portfolio@ludwig-emmanuel.dev
+ *   CF_EMAIL_TOKEN  secret, an API token limited to "Email Sending: Edit"
+ *   CF_ACCOUNT_ID   the Cloudflare account ID
+ *   CONTACT_TO      where messages land, defaults to the owner's inbox; must be verified
+ *   CONTACT_FROM    sender on the domain, defaults to portfolio@ludwig-emmanuel.dev
  */
 
 interface Env {
-  BREVO_API_KEY?: string;
+  CF_EMAIL_TOKEN?: string;
+  CF_ACCOUNT_ID?: string;
   CONTACT_TO?: string;
   CONTACT_FROM?: string;
+}
+
+interface SendResult {
+  errors?: { code?: number; message?: string }[];
+  result?: { delivered?: string[]; queued?: string[] } | null;
 }
 
 interface Payload {
@@ -73,8 +79,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   if (!name || !EMAIL.test(email) || !message) return json({ error: "invalid" }, 422);
 
-  if (!env.BREVO_API_KEY) {
-    console.error("contact: BREVO_API_KEY is not set");
+  if (!env.CF_EMAIL_TOKEN || !env.CF_ACCOUNT_ID) {
+    console.error("contact: CF_EMAIL_TOKEN or CF_ACCOUNT_ID is not set");
     return json({ error: "not_configured" }, 503);
   }
 
@@ -95,32 +101,24 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     `Envoyé depuis le formulaire de ludwig-emmanuel.dev (${ip}${country ? `, ${country}` : ""})`,
   ].join("\n");
 
-  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+  const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/email/sending/send`, {
     method: "POST",
-    headers: {
-      "api-key": env.BREVO_API_KEY,
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
+    headers: { Authorization: `Bearer ${env.CF_EMAIL_TOKEN}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      sender: { name: "Portfolio", email: from },
-      to: [{ email: to }],
-      replyTo: { email, name },
+      from: { address: from, name: "Portfolio" },
+      to,
+      reply_to: email,
       subject: `[Portfolio] ${subject || `Message de ${name}`}`,
-      textContent: text,
-      tags: ["portfolio-contact"],
+      text,
     }),
   });
 
-  if (!res.ok) {
-    const reason = await res.text();
-    console.error("contact: brevo responded", res.status, reason);
-    let code = "";
-    try {
-      code = line(JSON.parse(reason).code, 60);
-    } catch {}
+  const answer: SendResult = await res.json<SendResult>().catch(() => ({}));
+  const accepted = [...(answer.result?.delivered ?? []), ...(answer.result?.queued ?? [])];
+  if (!res.ok || !accepted.length) {
+    console.error("contact: Cloudflare responded", res.status, JSON.stringify(answer));
     // Not a 502: Cloudflare swaps that for its own page and the reason is lost.
-    return json({ error: "send_failed", brevo: res.status, code }, 500);
+    return json({ error: "send_failed", status: res.status, code: answer.errors?.[0]?.code ?? null }, 500);
   }
 
   return json({ ok: true });

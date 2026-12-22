@@ -38,6 +38,24 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
       </section>
 
+      <section id="profil" className="section section--about" aria-label={t.nav.about}>
+        <div className="wrap about">
+          <Photo
+            photo={{ ...me.portrait, caption: { fr: t.about.portraitAlt, en: t.about.portraitAlt } }}
+            locale={locale}
+            sizes="(max-width: 900px) 100vw, 40vw"
+            className="about__portrait"
+          />
+          <div className="about__text">
+            <p className="about__hello">{t.about.greeting}</p>
+            <h2>{t.about.lead}</h2>
+            {t.about.body.map((paragraph) => (
+              <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section id="projets" className="section" aria-labelledby="work-title">
         <div className="wrap">
           <header className="section__head">
@@ -60,24 +78,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                 </div>
                 <ProjectImage slug={project.slug} locale={locale} />
               </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="profil" className="section section--about" aria-label={t.nav.about}>
-        <div className="wrap about">
-          <Photo
-            photo={{ ...me.portrait, caption: { fr: t.about.portraitAlt, en: t.about.portraitAlt } }}
-            locale={locale}
-            sizes="(max-width: 900px) 100vw, 40vw"
-            className="about__portrait"
-          />
-          <div className="about__text">
-            <p className="about__hello">{t.about.greeting}</p>
-            <h2>{t.about.lead}</h2>
-            {t.about.body.map((paragraph) => (
-              <p key={paragraph.slice(0, 24)}>{paragraph}</p>
             ))}
           </div>
         </div>

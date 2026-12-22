@@ -52,8 +52,9 @@ et la page `/odyssey/` les liste toutes.
 - Commande de build : `npm run build`
 - Répertoire de sortie : `out`
 - Variables (Settings > Variables and secrets) :
-  - `BREVO_API_KEY` (secret) — clé **API** Brevo, pas la clé SMTP
-  - `CONTACT_TO` — optionnel, destinataire des messages
+  - `CF_EMAIL_TOKEN` (secret) — jeton d’API Cloudflare limité à « Email Sending : Edit »
+  - `CF_ACCOUNT_ID` — identifiant du compte Cloudflare
+  - `CONTACT_TO` — optionnel, destinataire ; doit être une adresse vérifiée dans Email Routing
   - `CONTACT_FROM` — optionnel, expéditeur vérifié (défaut `portfolio@ludwig-emmanuel.dev`)
 
-`functions/api/contact.ts` reçoit le formulaire et l'envoie via l'API HTTP de Brevo.
+`functions/api/contact.ts` reçoit le formulaire et l'envoie avec Cloudflare Email Sending, gratuit vers une adresse vérifiée.
